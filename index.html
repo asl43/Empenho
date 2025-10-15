@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>O EMPENHO</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e8f1ff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      background-color: #004aad;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+    input, select, button {
+      margin: 5px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    #unidadesContainer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .unidade-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      width: 220px;
+      margin: 10px;
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .unidade-card:hover {
+      transform: scale(1.05);
+    }
+    table {
+      width: 95%;
+      margin: 10px auto;
+      border-collapse: collapse;
+      display: none;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #004aad;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>O EMPENHO</h1>
+  <input type="text" id="searchInput" placeholder="Pesquisar unidade..." oninput="filtrarUnidades()" />
+  <input type="text" id="novaUnidadeInput" placeholder="Adicionar nova unidade..." />
+  <button onclick="adicionarUnidade()">Adicionar Unidade</button>
+
+  <div id="unidadesContainer"></div>
+
+  <script>
+    const unidades = [
+      'CPA NORTE (SEDE)','6 CICOM','13 CICOM','15 CICOM','18 CICOM','26 CICOM','27 CICOM',
+      'CPA SUL (SEDE)','1 CICOM','2 CICOM','3 CICOM','7 CICOM','24 CICOM',
+      'CPA LESTE (SEDE)','4 CICOM','9 CICOM','11 CICOM','14 CICOM','25 CICOM','28 CICOM','29 CICOM','30 CICOM',
+      'CPA OESTE (SEDE)','5 CICOM','8 CICOM','19 CICOM','20 CICOM','21 CICOM',
+      'CPA C. SUL/C. OESTE (SEDE)','10 CICOM','12 CICOM','16 CICOM','17 CICOM','22 CICOM','23 CICOM',
+      'FT','BPTRAN','CPTUR','RMP','CICLO','ROCAM','CHOQUE','MARTE','RPMON','CIPCÃES','COE','BPAMB','CECOPOM','GRAER','BPG','NPPM'
+    ];
+
+    const container = document.getElementById('unidadesContainer');
+
+    function carregarUnidades() {
+      container.innerHTML = '';
+      unidades.forEach(nome => {
+        const card = document.createElement('div');
+        card.className = 'unidade-card';
+        card.innerHTML = `<strong>${nome}</strong><br><button onclick="event.stopPropagation(); excluirUnidade('${nome}')">Excluir</button>`;
+        card.addEventListener('click', () => mostrarTabela(nome));
+        container.appendChild(card);
+      });
+    }
+
+    function filtrarUnidades() {
+      const termo = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.unidade-card');
+      cards.forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(termo) ? 'block' : 'none';
+      });
+    }
+
+    function adicionarUnidade() {
+      const nova = document.getElementById('novaUnidadeInput').value.trim();
+      if(nova && !unidades.includes(nova)) {
+        unidades.push(nova);
+        carregarUnidades();
+        document.getElementById('novaUnidadeInput').value = '';
+      }
+    }
+
+    function excluirUnidade(nome) {
+      const i = unidades.indexOf(nome);
+      if(i > -1) {
+        unidades.splice(i, 1);
+        carregarUnidades();
+      }
+    }
+
+    function mostrarTabela(nome) {
+      const existente = document.getElementById(`tabela-${nome}`);
+      if (existente) {
+        existente.style.display = existente.style.display === 'none' ? 'table' : 'none';
+        return;
+      }
+      const tabela = document.createElement('table');
+      tabela.id = `tabela-${nome}`;
+      tabela.innerHTML = `
+        <thead>
+          <tr>
+            <th>VTR</th>
+            <th>Tipo de Serviço</th>
+            <th>Empenho (J)</th>
+            <th>Hora Início</th>
+            <th>Hora Fim</th>
+            <th>Tempo Decorrido</th>
+            <th>Último J</th>
+            <th>Protocolo</th>
+            <th>Natureza</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+      document.body.appendChild(tabela);
+      adicionarLinha(nome);
+    }
+
+    function adicionarLinha(nome) {
+      const tabela = document.getElementById(`tabela-${nome}`).querySelector('tbody');
+      const linha = document.createElement('tr');
+
+      const selectJ = document.createElement('select');
+      const empenhos = {
+        J1:'Atividade Fim', J2:'Atividade administrativa', J3:'Substituição de Guarnição PM', J4:'Refeição', J5:'Abastecimento', J6:'Limpeza de viatura', J7:'Manutenção mecânica', J8:'Necessidades Fisiológicas', J9:'Deslocamento para ocorrência', J10:'Chegada no local da ocorrência', J11:'Saída do local da ocorrência', J12:'Guarnição na base', J15:'Operação Policial Militar'
+      };
+      Object.keys(empenhos).forEach(j=>{
+        const opt = document.createElement('option');
+        opt.value=j;
+        opt.textContent=`${j} - ${empenhos[j]}`;
+        selectJ.appendChild(opt);
+      });
+
+      const tds = [
+        `<td><input type='text' placeholder='VTR'></td>`,
+        `<td><select><option>Ordinário</option><option>Seg</option><option>Reforço</option><option>POG</option><option>Outros</option></select></td>`
+      ];
+
+      const tdEmpenho = document.createElement('td');
+      tdEmpenho.appendChild(selectJ);
+
+      const tdInicio = document.createElement('td');
+      const tdFim = document.createElement('td');
+      const tdTempo = document.createElement('td');
+      const tdUltimo = document.createElement('td');
+      const tdProt = document.createElement('td');
+      const tdNatureza = document.createElement('td');
+      const tdAcao = document.createElement('td');
+      const btnExcluir = document.createElement('button');
+      btnExcluir.textContent = 'Excluir';
+      btnExcluir.onclick = () => linha.remove();
+      tdAcao.appendChild(btnExcluir);
+
+      linha.innerHTML = tds.join('');
+      linha.appendChild(tdEmpenho);
+      linha.appendChild(tdInicio);
+      linha.appendChild(tdFim);
+      linha.appendChild(tdTempo);
+      linha.appendChild(tdUltimo);
+      linha.appendChild(tdProt);
+      linha.appendChild(tdNatureza);
+      linha.appendChild(tdAcao);
+
+      tabela.appendChild(linha);
+
+      selectJ.addEventListener('change', () => {
+        const agora = new Date();
+        const horaAtual = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+
+        if (!tdInicio.textContent) {
+          tdInicio.textContent = horaAtual;
+        } else {
+          tdFim.textContent = horaAtual;
+          tdUltimo.textContent = selectJ.value;
+          calcularTempo(tdInicio, tdFim, tdTempo);
+        }
+      });
+    }
+
+    function calcularTempo(tdInicio, tdFim, tdTempo) {
+      if (!tdInicio.textContent || !tdFim.textContent) return;
+      const [h1,m1] = tdInicio.textContent.split(':').map(Number);
+      const [h2,m2] = tdFim.textContent.split(':').map(Number);
+      const inicio = h1*60 + m1;
+      const fim = h2*60 + m2;
+      let diff = fim - inicio;
+      if (diff < 0) diff += 1440;
+      const horas = Math.floor(diff/60);
+      const minutos = diff%60;
+      tdTempo.textContent = `${horas}h ${minutos}min`;
+    }
+
+    carregarUnidades();
+  </script>
+</body>
+</html>
